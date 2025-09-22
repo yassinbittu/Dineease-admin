@@ -372,74 +372,76 @@ export default function AdminHome() {
           </tbody>
         </table>
 
-        {/* Always show the More → button */}
-        <div className="staff-more-card" onClick={() => navigate("/pages/staff")}>
-          <h4>More →</h4>
+        {/* Show More → only if staff.length > 3 */}
+        {staff.length > 3 && (
+          <div className="staff-more-card" onClick={() => navigate("/pages/staff")}>
+            <h4>More →</h4>
         </div>
+        )}
       </div>
 
       {/* Menu Section */}
-      <div className="menu-section">
-        <div className="section-header">Menu Items</div>
-        <div className="menu-grid">
-          {menu.length === 0 ? (
-            <p>No menu items yet</p>
-          ) : (
-            <>
-              {menu.slice(0, 4).map((item, i) => (
-                <div key={i} className="menu-card small-card">
-                  {item.imageUrl && (
-                    <img src={item.imageUrl} alt={item.dishName} className="menu-img" />
-                  )}
-                  <h4>{item.dishName}</h4>
-                  <p>₹ {item.cost}</p>
-                  <div className={`veg-nonveg-circle ${item.type}`}></div>
-                </div>
-              ))}
-              {menu.length > 4 && (
-                <div
-                  className="menu-card small-card more-card"
-                  onClick={() => navigate("/pages/items")}
-                >
-                  <h4>More →</h4>
-                </div>
-              )}
-            </>
-          )}
-        </div>
-      </div>
+<div className="menu-section">
+  <div className="section-header">Menu Items</div>
+  <div className="menu-grid">
+    {menu.length === 0 ? (
+      <p>No menu items yet</p>
+    ) : (
+      <>
+        {menu.slice(0, 4).map((item, i) => (
+          <div key={i} className="menu-card small-card">
+            {item.imageUrl && (
+              <img src={item.imageUrl} alt={item.dishName} className="menu-img" />
+            )}
+            <h4>{item.dishName}</h4>
+            <p>₹ {item.cost}</p>
+            <div className={`veg-nonveg-circle ${item.type}`}></div>
+          </div>
+        ))}
+        {menu.length > 4 && (
+          <div
+            className="menu-card small-card more-card"
+            onClick={() => navigate("/pages/items")}
+          >
+            <h4>More →</h4>
+          </div>
+        )}
+      </>
+    )}
+  </div>
+</div>
 
       {/* Table Section */}
-      <div className="table-section">
-        <div className="section-header">Table Management</div>
-        <div className="table-grid">
-          {tables.length > 0 ? (
-            <>
-              {tables.slice(0, 4).map((t) => (
-                <div key={t.id} className={`table-box ${t.status}`}>
-                  T{t.id} <span>({t.status})</span>
-                </div>
-              ))}
-              {tables.length > 4 && (
-                <div
-                  className="table-box"
-                  onClick={() => navigate("/pages/table")}
-                  style={{
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <h4>More →</h4>
-                </div>
-              )}
-            </>
-          ) : (
-            <p>No tables defined yet</p>
-          )}
-        </div>
-      </div>
+<div className="table-section">
+  <div className="section-header">Table Management</div>
+  <div className="table-grid">
+    {tables.length > 0 ? (
+      <>
+        {tables.slice(0, 4).map((t) => (
+          <div key={t.id} className={`table-box ${t.status}`}>
+            T{t.id} <span>({t.status})</span>
+          </div>
+        ))}
+        {tables.length > 4 && (
+          <div
+            className="table-box"
+            onClick={() => navigate("/pages/table")}
+            style={{
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <h4>More →</h4>
+          </div>
+        )}
+      </>
+    ) : (
+      <p>No tables defined yet</p>
+    )}
+  </div>
+</div>
 
       {/* Revenue Management Section */}
       <div className="revenue-section">

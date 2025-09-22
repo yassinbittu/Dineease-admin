@@ -9,21 +9,38 @@ export default function AdminStaffManagement() {
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState({});
 
-  useEffect(() => {
-    const stored = JSON.parse(localStorage.getItem("staffList") || "[]");
-    setStaffList(stored);
-  }, []);
+  const API_BASE = "http://localhost:8082/dine-ease/api/v1/staff";
 
-  const saveStaff = (newStaff) => {
-    setStaffList(newStaff);
-    localStorage.setItem("staffList", JSON.stringify(newStaff));
-  };
+  // ✅ Use token from localStorage (or fallback hardcoded one)
+  const TOKEN =
+    localStorage.getItem("token") ||
+    "eyJhbGciOiJIUzUxMiJ9.eyJ1c2VySWQiOjYsInVzZXJuYW1lIjoiaWFteWFzc2luMjVAZ21haWwuY29tIiwic3ViIjoiaWFteWFzc2luMjVAZ21haWwuY29tIiwiaWF0IjoxNzU4Mzg2ODU5LCJleHAiOjE3NTgzODc3NTl9.2e-jEySG07A7MdISG4BK-PbA2C9lVA5vAc8d3UR48XYfUc6d0IG_a2EnoNrWN3k3hxknhlHpxxcVV8FO7GsWZw";
+
+  // ✅ Fetch staff list from API
+  useEffect(() => {
+    fetch(`${API_BASE}/all`, {
+      headers: {
+        Authorization: `Bearer ${TOKEN}`,
+        "Content-Type": "application/json",
+      },
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to fetch staff");
+        return res.json();
+      })
+      .then((data) => setStaffList(data))
+      .catch((err) => {
+        console.error("Error fetching staff:", err);
+        setStaffList([]);
+      });
+  }, []);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleAddOrUpdate = () => {
+  // ✅ Add or Update Staff
+  const handleAddOrUpdate = async () => {
     if (
       !form.firstName ||
       !form.lastName ||
@@ -37,46 +54,73 @@ export default function AdminStaffManagement() {
     )
       return;
 
-    if (editId) {
-      const updated = staffList.map((s) =>
-        s.id === editId ? { ...s, ...form } : s
-      );
-      saveStaff(updated);
-      setEditId(null);
-    } else {
-      const newStaff = {
-        id: Date.now(),
-        staffId: "STF" + Math.floor(1000 + Math.random() * 9000),
-        firstName: form.firstName,
-        lastName: form.lastName,
-        email: form.email,
-        phone: form.phone,
-        role: form.role,
-        shift: form.shift,
-        salary: form.salary,
-        startDate: form.startDate,
-        endDate: form.endDate || "Ongoing",
-        password: form.password, // ✅ store password (hidden in table)
-        status: "Inactive", // default until staff logs in and sets Active
-      };
-      saveStaff([...staffList, newStaff]);
+    try {
+      if (editId) {
+        // 🔹 Update staff
+        const res = await fetch(`${API_BASE}/update-staff`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${TOKEN}`,
+          },
+          body: JSON.stringify(form),
+        });
+        if (res.ok) {
+          const updated = staffList.map((s) =>
+            s.id === editId ? { ...s, ...form } : s
+          );
+          setStaffList(updated);
+          setEditId(null);
+        }
+      } else {
+        // 🔹 Add staff
+        const res = await fetch(`${API_BASE}/add`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${TOKEN}`,
+          },
+          body: JSON.stringify(form),
+        });
+        if (res.ok) {
+          const newStaff = await res.json();
+          setStaffList([...staffList, newStaff]);
+        }
+      }
+    } catch (err) {
+      console.error("Error saving staff:", err);
     }
 
     setForm({});
     setModalOpen(false);
   };
 
+  // ✅ Edit staff
   const handleEdit = (staff) => {
     setForm(staff);
     setEditId(staff.id);
     setModalOpen(true);
   };
 
-  const handleRemove = (id) => {
-    const updated = staffList.filter((s) => s.id !== id);
-    saveStaff(updated);
+  // ✅ Delete staff
+  const handleRemove = async (id) => {
+    try {
+      const res = await fetch(`${API_BASE}/delete/${id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${TOKEN}`,
+        },
+      });
+      if (res.ok) {
+        const updated = staffList.filter((s) => s.id !== id);
+        setStaffList(updated);
+      }
+    } catch (err) {
+      console.error("Error deleting staff:", err);
+    }
   };
 
+  // ✅ Filter staff by tab
   const filteredStaff =
     activeTab === "All Staff"
       ? staffList
@@ -153,12 +197,15 @@ export default function AdminStaffManagement() {
               <td>{staff.startDate}</td>
               <td>{staff.endDate}</td>
               <td>
-                <span className={`status ${staff.status.toLowerCase()}`}>
-                  {staff.status}
+                <span className={`status ${staff.status?.toLowerCase() || ""}`}>
+                  {staff.status || "Inactive"}
                 </span>
               </td>
               <td>
-                <button className="action-btn edit" onClick={() => handleEdit(staff)}>
+                <button
+                  className="action-btn edit"
+                  onClick={() => handleEdit(staff)}
+                >
                   <Edit size={14} /> Edit
                 </button>
                 <button
@@ -219,7 +266,11 @@ export default function AdminStaffManagement() {
                 value={form.phone || ""}
                 onChange={handleChange}
               />
-              <select name="role" value={form.role || ""} onChange={handleChange}>
+              <select
+                name="role"
+                value={form.role || ""}
+                onChange={handleChange}
+              >
                 <option value="">Select Role</option>
                 <option value="Chef">Chef</option>
                 <option value="Waiter">Waiter</option>
@@ -254,7 +305,6 @@ export default function AdminStaffManagement() {
                 value={form.endDate || ""}
                 onChange={handleChange}
               />
-              {/* ✅ Password input (hidden in table) */}
               <input
                 type="password"
                 name="password"

@@ -14,8 +14,8 @@ import {
 import "./AdminDashboard.css";
 
 export default function AdminDashboard() {
-  const [adminName, setAdminName] = useState("");
-  const [restaurantName, setRestaurantName] = useState("");
+  const [adminName, setAdminName] = useState("Admin");
+  const [restaurantName, setRestaurantName] = useState("Restaurant");
   const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth > 768);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [profilePic, setProfilePic] = useState(null);
@@ -25,6 +25,7 @@ export default function AdminDashboard() {
 
   const navigate = useNavigate();
 
+  // ✅ Resize handler
   useEffect(() => {
     const handleResize = () => {
       setSidebarOpen(window.innerWidth > 768);
@@ -34,18 +35,7 @@ export default function AdminDashboard() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  useEffect(() => {
-    const name = localStorage.getItem("adminName") || "Admin";
-    const rest = localStorage.getItem("restaurantName") || "";
-    const pic = localStorage.getItem("adminProfilePic");
-
-    setAdminName(name);
-    setRestaurantName(rest);
-    setProfilePic(pic);
-
-    if (!rest) navigate("/pages/add-restaurant");
-  }, [navigate]);
-
+  // ✅ Dropdown close on outside click
   useEffect(() => {
     function handleClickOutside(event) {
       if (
@@ -60,50 +50,32 @@ export default function AdminDashboard() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // ✅ Search (currently static/dummy data)
   useEffect(() => {
     if (!searchQuery.trim()) {
       setSearchResults([]);
       return;
     }
 
-    const staff = JSON.parse(localStorage.getItem("staffList") || "[]");
-    const menu = JSON.parse(localStorage.getItem("menuItems") || "[]");
-    const tables = JSON.parse(localStorage.getItem("tables") || "[]");
+    const dummyResults = [
+      { type: "Staff", label: "John Doe (Chef)" },
+      { type: "Menu", label: "Pasta - ₹250" },
+      { type: "Table", label: "Table 5 (Available)" },
+    ];
 
-    const results = [];
-
-    staff.forEach((s) => {
-      if (
-        s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.role.toLowerCase().includes(searchQuery.toLowerCase())
-      ) {
-        results.push({ type: "Staff", label: `${s.name} (${s.role})` });
-      }
-    });
-
-    menu.forEach((m) => {
-      if (
-        m.dishName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        m.type.toLowerCase().includes(searchQuery.toLowerCase())
-      ) {
-        results.push({ type: "Menu", label: `${m.dishName} - ₹${m.cost}` });
-      }
-    });
-
-    tables.forEach((t) => {
-      if (`T${t.id}`.includes(searchQuery) || t.status.includes(searchQuery)) {
-        results.push({ type: "Table", label: `Table ${t.id} (${t.status})` });
-      }
-    });
-
-    setSearchResults(results);
+    setSearchResults(
+      dummyResults.filter((res) =>
+        res.label.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    );
   }, [searchQuery]);
 
+  // ✅ Logout clears UI state and navigates to home
   const handleLogout = () => {
-    localStorage.removeItem("adminName");
-    localStorage.removeItem("restaurantName");
-    localStorage.removeItem("adminProfilePic");
-    navigate("/pages/auth");
+    setAdminName("Admin");
+    setRestaurantName("Restaurant");
+    setProfilePic(null);
+    navigate("/");
   };
 
   return (
@@ -112,6 +84,7 @@ export default function AdminDashboard() {
         <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />
       )}
 
+      {/* Sidebar */}
       <aside className={`sidebar ${sidebarOpen ? "open" : "collapsed"}`}>
         <div className="sidebar-header">
           <div className="sidebar-title">
@@ -174,6 +147,7 @@ export default function AdminDashboard() {
         </nav>
       </aside>
 
+      {/* Main Content */}
       <div className="main-content">
         <header className="dashboard-header">
           <button
@@ -188,15 +162,14 @@ export default function AdminDashboard() {
           <div className="header-left">Welcome, {adminName}</div>
 
           <div className="header-center">
-            {restaurantName && (
-              <div className="restaurant-display">
-                <Utensils size={18} color="black" />
-                <span>{restaurantName}</span>
-              </div>
-            )}
+            <div className="restaurant-display">
+              <Utensils size={18} color="black" />
+              <span>{restaurantName}</span>
+            </div>
           </div>
 
           <div className="header-right" ref={dropdownRef}>
+            {/* Search Bar */}
             <div className="search-container">
               <input
                 type="text"
@@ -216,6 +189,7 @@ export default function AdminDashboard() {
               )}
             </div>
 
+            {/* Profile Dropdown */}
             <div className="profile-dropdown">
               <div
                 className="profile-circle"

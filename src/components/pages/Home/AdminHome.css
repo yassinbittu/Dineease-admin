@@ -268,6 +268,18 @@
   gap: 12px;
 }
 
+.table-grid p {
+  text-align: center;
+  width: 100%;
+  margin: 0 auto;
+  font-size: 1rem;
+  color: #888;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+}
+
 .table-box {
   background: #fff;
   border-radius: 8px;
@@ -442,6 +454,17 @@
     grid-template-columns: 1fr;
     gap: 10px;
   }
+  .menu-grid p {
+  text-align: center;
+  width: 100%;
+  margin: 0 auto;
+  font-size: 1rem;
+  color: #888;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+}
 
   .menu-card.small-card {
     font-size: 0.75rem;
